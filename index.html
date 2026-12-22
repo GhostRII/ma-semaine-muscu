@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Ma semaine de muscu</title>
+<meta name="description" content="Créateur de semaine de musculation en français. On choisit les groupes musculaires de chaque jour, puis on ajoute des exercices depuis une grande bibliothèque avec recherche et liens de tutos YouTube, on les modifie, déplace ou supprime avec séries, répétitions et repos. Signale les groupes travaillés deux jours de suite, compte les séries par semaine et copie le programme en texte. Page rouge et blanche. Workout planner, split builder.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#161213);--ink:light-dark(#1a1314,#f6eeee);--soft:light-dark(#655859,#bcadae);--line:light-dark(#cfc3c4,#514445);--red:#c8102e;--tint:light-dark(#fbe9eb,#35171c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:34px}h3{font-size:25px}
+.wrap{max-width:1080px;margin:auto;padding-inline:16px}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:4px}
+button{cursor:pointer;background:none;border:1px solid var(--line);padding:0 14px}
+input,select{width:100%;background:var(--bg);border:1px solid var(--line);padding:0 8px}
+:focus-visible{outline:3px solid light-dark(#1a1314,#ffffff);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--red);color:#fff;padding-block:24px 20px}
+h1{font-size:clamp(36px,8vw,50px)}
+header p{margin:6px 0 16px}
+#week{display:grid;gap:4px}
+#week button{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center;text-align:left;border:1px solid #ffffff80;color:#fff;padding:6px 12px}
+#week button[aria-pressed=true]{background:#fff;color:#a50c25;border-color:#fff}
+#week b{font:800 21px/1 "Barlow Condensed",Impact,sans-serif}
+#week small{font-size:14px}
+@media(min-width:800px){#week{grid-template-columns:repeat(7,minmax(0,1fr))}#week button{grid-template-columns:1fr;align-content:start;min-height:120px;padding:12px}}
+</style>
+<header><div class="wrap"><h1>Ma semaine de muscu</h1><p>Touche un jour, choisis tes groupes, puis règle tes exos.</p><div id="week"></div></div></header>
+<style>
+#bar{padding-block:14px;align-items:center}
+#bar select{width:auto;flex:1 1 190px;max-width:300px}
+#etat{font-size:14px;color:var(--soft);flex:1 1 100%}
+#jour{padding-bottom:32px;scroll-margin-top:8px}
+.nav{display:flex;align-items:center;gap:12px;margin:10px 0 14px}.nav h2{flex:1;text-align:center}
+.nav button{width:48px;padding:0;font-size:24px}
+#chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.alerte{background:var(--tint);padding:12px;margin:14px 0 0}
+.grp{margin-top:28px}.grp h3{border-bottom:2px solid var(--red);padding-bottom:6px}
+.exo{padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.exo .nom{font-weight:600}
+.f{display:grid;grid-template-columns:52px 1fr 1.25fr 44px 44px;gap:6px;align-items:end}
+.f.c{grid-template-columns:1fr 44px 44px}
+.f label{font-size:13px;color:var(--soft)}.f label *{color:var(--ink);font-size:16px}
+.f button{padding:0;font-size:20px}
+.add{margin-top:12px;border-color:var(--red);width:100%;font-weight:600}
+[hidden]{display:none!important}
+.h{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.tuto{color:light-dark(#a50c25,#ff9aa8);font-size:14px;font-weight:600;min-height:44px;display:flex;align-items:center}
+.bib{background:var(--tint);padding:12px;margin-top:8px;display:grid;gap:10px}
+.lst{max-height:420px;overflow-y:auto}.lst h4{margin:14px 0 4px;font-size:16px}.lst h4:first-child{margin-top:0}
+.it{display:grid;grid-template-columns:1fr auto;gap:12px;border-bottom:1px solid var(--line);padding-right:8px}
+.it button{border:0;padding:6px 0;text-align:left}
+@media(min-width:800px){.exo{grid-template-columns:1fr 400px;align-items:end}}
+.vide{color:var(--soft);margin-top:20px}
+</style>
+<main class="wrap">
+<div id="bar" class="row">
+<select id="modele" aria-label="Partir d'un modèle"><option value="">Partir d'un modèle…</option><option value="split">Pecs / Dos / Jambes / Bras-épaules</option><option value="hb">Haut / Bas, 4 jours</option><option value="vide">Semaine vide</option></select>
+<button id="annuler" disabled>Annuler</button><button id="copier">Copier en texte</button><button id="lien" hidden>Copier mon lien perso</button>
+<span id="etat" role="status">Chargement…</span></div>
+<div id="jour"></div>
+</main>
+<style>
+footer{background:var(--tint);padding-block:28px}
+#vol{display:grid;gap:8px;margin-top:14px}
+#vol div{display:grid;grid-template-columns:76px 1fr 34px;gap:10px;align-items:center}
+#vol i{display:block;height:18px;background:var(--red)}
+#vol b{text-align:right}
+</style>
+<footer><div class="wrap"><h2>Séries par semaine</h2><div id="vol"></div></div></footer>
+<script>{
+// Base de données (Supabase). Vide : la semaine reste sur l'appareil. La clé « publishable/anon » est faite pour être publique, jamais la clé « secret/service_role ».
+const BASE={url:"",cle:""};
+const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const J=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+const R=["30 s","45 s","1 min","1 min 30","2 min","2-3 min","3 min"];
+// nom, séries, reps, repos ; les premiers sont ajoutés d'office
+const G={
+pecs:["Pecs",3,[["Développé couché",4,"6-8",R[5]],["Développé incliné haltères",4,"8-10",R[5]],["Écartés poulie",3,"12-15",R[2]],["Dips",3,"8-12",R[4]],["Pompes",3,"10-20",R[3]],["Pec deck",3,"10-15",R[3]],["Développé couché haltères",4,"8-10",R[5]]]],
+dos:["Dos",3,[["Tractions",4,"6-10",R[5]],["Rowing barre",4,"8-10",R[5]],["Face pull",3,"12-15",R[2]],["Tirage vertical",4,"8-12",R[4]],["Rowing poulie",3,"10-12",R[4]],["Rowing haltère",3,"8-12",R[4]],["Soulevé de terre",3,"5-6",R[6]]]],
+epaules:["Épaules",2,[["Développé militaire",4,"6-8",R[5]],["Élévations latérales",4,"12-15",R[2]],["Oiseau haltères",3,"12-15",R[2]],["Développé haltères",3,"8-10",R[4]],["Shrugs",3,"10-15",R[3]]]],
+biceps:["Biceps",2,[["Curl barre",3,"8-10",R[3]],["Curl marteau",3,"10-12",R[2]],["Curl incliné",3,"10-12",R[3]],["Curl pupitre",3,"10-12",R[3]]]],
+triceps:["Triceps",2,[["Extension triceps poulie",3,"10-12",R[3]],["Barre au front",3,"8-12",R[3]],["Développé couché serré",3,"6-10",R[4]],["Extension nuque haltère",3,"10-12",R[3]]]],
+jambes:["Jambes",4,[["Squat",4,"6-8",R[5]],["Soulevé de terre roumain",3,"8-10",R[5]],["Leg curl",3,"10-12",R[3]],["Mollets",4,"10-15",R[2]],["Presse à cuisses",3,"10-12",R[4]],["Fentes marchées",3,"10-12",R[4]],["Hip thrust",4,"8-10",R[4]],["Leg extension",3,"12-15",R[3]]]],
+abdos:["Abdos",2,[["Gainage",3,"45 s",R[2]],["Relevés de jambes",3,"10-15",R[2]],["Crunch poulie",3,"12-15",R[2]],["Gainage latéral",3,"30 s",R[1]]]],
+cardio:["Cardio",1,[["Vélo modéré",0,"15 min",""],["Course facile",0,"20 min",""],["Fractionné 30 s / 30 s",0,"10 min",""],["Rameur",0,"10 min",""],["Corde à sauter",0,"10 min",""]]]};
+// bibliothèque : "nom|séries|reps|repos (rang dans R)", "#" ouvre une rubrique
+const B={
+pecs:`#Barre et haltères
+Développé incliné barre|4|6-10|5
+Développé décliné barre|4|6-10|5
+Développé décliné haltères|3|8-12|4
+Développé prise neutre haltères|3|8-12|4
+Floor press|3|6-10|4
+Écartés couché haltères|3|10-15|3
+Écartés incliné haltères|3|10-15|3
+Pull-over haltère|3|10-12|3
+Squeeze press haltères|3|10-15|3
+#Machines et poulies
+Développé couché Smith|4|8-10|4
+Développé incliné Smith|4|8-10|4
+Chest press machine|3|8-12|4
+Chest press inclinée machine|3|8-12|4
+Écartés poulie haute|3|12-15|2
+Écartés poulie basse|3|12-15|2
+Écartés unilatéral poulie|3|12-15|2
+Dips assistés machine|3|8-12|4
+#Poids du corps
+Pompes déclinées|3|8-15|3
+Pompes inclinées|3|10-20|3
+Pompes larges|3|10-20|3
+Pompes lestées|3|6-12|4
+Pompes archer|3|5-10|4
+Pompes aux anneaux|3|8-12|4`,
+dos:`#Tractions et tirages
+Tractions supination|4|6-10|5
+Tractions prise neutre|4|6-10|5
+Tractions lestées|4|4-8|6
+Tractions assistées|3|8-12|4
+Tirage vertical prise large|4|8-12|4
+Tirage vertical prise serrée|3|8-12|4
+Tirage vertical supination|3|8-12|4
+Tirage vertical unilatéral|3|10-12|3
+Tirage vertical élastique|3|12-20|3
+Pull-over poulie|3|10-15|3
+#Rowings
+Rowing barre supination|4|8-10|5
+Rowing Pendlay|4|5-8|5
+Rowing T-bar|4|8-10|5
+Rowing incliné haltères|3|8-12|4
+Rowing machine|3|8-12|4
+Rowing Smith|3|8-12|4
+Rowing unilatéral poulie|3|10-12|3
+Rowing Meadows|3|8-12|4
+Rowing inversé|3|8-15|4
+#Trapèzes et bas du dos
+Shrugs barre|3|10-15|3
+Shrugs haltères|3|10-15|3
+Rack pull|3|5-8|6
+Soulevé de terre haltères|3|8-12|5
+Extensions lombaires|3|10-15|3
+Good morning|3|8-12|4
+Superman|3|12-15|2
+Y-raise|3|12-15|2`,
+epaules:`#Développés
+Développé militaire assis|4|6-10|5
+Développé Arnold|3|8-12|4
+Développé épaules machine|3|8-12|4
+Développé militaire Smith|3|8-10|4
+Développé nuque|3|8-12|4
+Push press|4|4-6|6
+Landmine press|3|8-12|4
+Pompes piquées|3|6-12|4
+Pompes en équilibre|3|3-8|5
+#Devant et côtés
+Élévations latérales poulie|3|12-15|2
+Élévations latérales machine|3|12-15|2
+Élévations latérales penché|3|12-15|2
+Élévations frontales haltères|3|12-15|2
+Élévations frontales disque|3|12-15|2
+Élévations frontales poulie|3|12-15|2
+Tirage menton|3|10-15|3
+#Arrière d'épaule
+Oiseau machine|3|12-15|2
+Oiseau poulie|3|12-15|2
+Oiseau élastique|3|15-20|2
+Oiseau sur banc incliné|3|12-15|2
+Rotation externe poulie|3|12-15|2
+Rotation externe élastique|3|15-20|1`,
+biceps:`#Barre et haltères
+Curl barre EZ|3|8-10|3
+Curl haltères alterné|3|8-12|3
+Curl haltères simultané|3|8-12|3
+Curl concentré|3|10-12|2
+Curl araignée|3|10-12|3
+Curl Zottman|3|8-12|3
+Curl 21|3|21|4
+Drag curl|3|8-12|3
+#Poulie et machine
+Curl poulie basse|3|10-15|2
+Curl marteau corde|3|10-15|2
+Curl bayésien|3|10-15|2
+Curl poulie haute|3|12-15|2
+Curl machine|3|10-12|2
+Curl élastique|3|15-20|2
+#Avant-bras
+Curl inversé|3|10-15|2
+Flexion des poignets|3|12-20|2
+Extension des poignets|3|12-20|2
+Marche du fermier|3|40 s|3
+Suspension à la barre|3|30 s|3`,
+triceps:`#Barre et haltères
+Dips triceps|3|8-12|4
+Dips sur banc|3|10-15|3
+Barre au front haltères|3|8-12|3
+Extension nuque barre EZ|3|8-12|3
+Kickback haltère|3|12-15|2
+JM press|3|6-10|4
+Pompes diamant|3|8-15|3
+#Poulie et machine
+Extension triceps corde|3|10-15|2
+Extension triceps unilatérale poulie|3|12-15|2
+Extension nuque poulie|3|10-15|3
+Barre au front poulie|3|10-12|3
+Kickback poulie|3|12-15|2
+Extension triceps machine|3|10-12|2
+Dips machine|3|8-12|3`,
+jambes:`#Quadriceps
+Front squat|4|6-8|5
+Goblet squat|3|8-12|4
+Squat haltères|3|8-12|4
+Squat Smith|4|8-10|5
+Hack squat|4|8-10|5
+Squat bulgare|3|8-12|4
+Pendulum squat|3|8-12|5
+Belt squat|3|8-12|4
+Box squat|4|5-8|5
+Sissy squat|3|8-15|3
+Fentes avant haltères|3|8-12|4
+Fentes arrière|3|8-12|4
+Step-up|3|8-12|4
+Pistol squat|3|3-8|4
+Squat poids du corps|3|15-25|3
+Squat sauté|3|8-12|3
+Chaise contre un mur|3|45 s|3
+#Ischio-jambiers
+Soulevé de terre roumain haltères|3|8-12|4
+Soulevé de terre roumain kettlebell|3|10-15|4
+Soulevé de terre roumain une jambe|3|8-12|4
+Soulevé de terre jambes tendues|3|8-10|5
+Leg curl allongé|3|10-12|3
+Leg curl assis|3|10-12|3
+Leg curl au sol|3|8-15|3
+Nordic curl|3|3-8|5
+#Fessiers et adducteurs
+Soulevé de terre sumo|4|5-8|5
+Squat sumo haltère|3|10-15|4
+Hip thrust haltère|3|10-15|4
+Hip thrust une jambe|3|10-12|3
+Pont fessier|3|12-20|3
+Kickback fessier poulie|3|12-15|2
+Abduction machine|3|12-20|2
+Adduction machine|3|12-20|2
+Kettlebell swing|3|15-20|3
+#Mollets
+Mollets assis|4|12-20|2
+Mollets assis haltère|3|12-20|2
+Mollets une jambe|3|10-15|2
+Mollets à la presse|4|12-15|2
+Tibialis raise|3|15-20|2`,
+abdos:`#Dynamique
+Crunch|3|15-20|1
+Crunch inversé|3|12-15|2
+Crunch machine|3|12-15|2
+Relevés de jambes suspendu|3|8-15|3
+Relevés de genoux suspendu|3|10-15|2
+Bicycle crunch|3|20|1
+Sit-up|3|12-20|2
+Sit-up décliné|3|10-15|2
+V-up|3|10-15|2
+Russian twist|3|20|1
+Woodchopper poulie|3|12-15|2
+Flexion latérale haltère|3|12-15|2
+Mountain climbers|3|30 s|1
+Toes to bar|3|5-12|3
+#Gainage
+Roulette abdominale|3|6-12|3
+Dead bug|3|10-12|2
+Hollow hold|3|30 s|2
+Pallof press|3|10-12|2
+Bird dog|3|10-12|1
+L-sit|3|15 s|3
+Dragon flag|3|3-8|4`,
+cardio:`#Machines
+Tapis incliné, marche|0|20 min|
+Vélo elliptique|0|15 min|
+Escalier (StairMaster)|0|10 min|
+Air bike|0|8 min|
+SkiErg|0|10 min|
+Vélo, fractionné|0|12 min|
+#Sans machine
+Marche rapide|0|30 min|
+Côtes en sprint|0|10 min|
+Burpees|0|5 min|
+Jumping jacks|0|5 min|
+Battle rope|0|8 min|
+Poussée de traîneau|0|8 min|
+Natation|0|30 min|`};
+for(const k in B){G[k][2].unshift("#Les classiques");for(const l of B[k].split("\n")){const[n,a,b,p]=l.split("|");G[k][2].push(n[0]==="#"?n:[n,+a,b,p?R[p]:""])}}
+// vidéos YouTube trouvées ; sans vidéo, le lien ouvre une recherche
+const V=Object.fromEntries(`Développé couché=feWp7jZopI8
+Développé couché haltères=HBXn_SAlPw0
+Développé incliné haltères=2pVSWJUuX3g
+Écartés poulie=3IQV9GAMrkQ
+Écartés poulie haute=jJ4J3Wko5sU
+Écartés poulie basse=qCDP4ydEqT0
+Écartés incliné haltères=tu3OANQlv9s
+Écartés couché haltères=lynnbMeaMcE
+Dips=XdeleXgJCLI
+Dips triceps=2zI6AS7FeXU
+Pompes=hR6_6IdiYv4
+Tractions=z7CCVwDfn0I
+Tractions supination=sre1ESA9xfk
+Tirage vertical=dOukQ7QBSQs
+Tirage vertical prise large=9vn6jlm7Wng
+Tirage vertical élastique=AoLqjSbO-EM
+Rowing barre=BNATPu9BQFs
+Rowing haltère=2P2TyrYyTmU
+Rowing incliné haltères=FKjfZcuigNE
+Face pull=qsKS0qAo1KM
+Soulevé de terre=Upo-uY5drC4
+Soulevé de terre haltères=wxT-IoZZZWE
+Soulevé de terre sumo=bWhUY4fd3PQ
+Soulevé de terre roumain=9ATuKMCWKkY
+Soulevé de terre roumain haltères=Iy3J5_qzUdo
+Soulevé de terre roumain kettlebell=yldkj_gI7WY
+Développé militaire=MadZzzv3aL0
+Développé haltères=K5V7xyzVqUw
+Élévations latérales=CDXD25xphwM
+Élévations latérales poulie=G5JP-GOLQbs
+Tirage menton=ewoQWdu27aU
+Oiseau haltères=lpq_HirzSMA
+Oiseau machine=rKRVtjm2ISg
+Oiseau poulie=MuMPGhFznGI
+Oiseau élastique=XWq5MoFdd6Y
+Curl barre=Xbx_u637AOo
+Curl marteau=CsZSbMuqDYw
+Curl 21=0CqbQmxVqfo
+Extension triceps poulie=T0V3FZkPIow
+Extension triceps corde=ADRve8qqC1U
+Extension triceps unilatérale poulie=LW24Vl35TV0
+Extension nuque poulie=3Hxs9xZQm7A
+Barre au front=mvfte7W8KqY
+Barre au front poulie=YYV7xgl1EBY
+Développé couché serré=V0_tbC7Aazw
+Squat=J_Zm4XvE__s
+Front squat=CI-uSb-UjDM
+Squat haltères=VpRUO2o1yIA
+Squat poids du corps=OMNnle4yTT8
+Presse à cuisses=rAyf09C6rkQ
+Fentes marchées=fusxM6deWnw
+Leg extension=xNPZM0vkTS8
+Leg curl=95e6FwrA970
+Leg curl au sol=QtjVl-E-DFE
+Hip thrust=eYXN9SW2j4I
+Hip thrust haltère=MQ_pHfRk8xI
+Mollets=30scFHZX5xw
+Mollets assis=x0yX5MGWiZs
+Mollets assis haltère=sMgAzUsVOxc
+Mollets une jambe=g9SDLP6yRGI
+Gainage=hoPwUu8vvvw
+Dead bug=bG17b4f_4bg
+Relevés de jambes=ECSl36lXRB0
+Relevés de jambes suspendu=7vndaaMBppQ
+Corde à sauter=ahEedkfcsv8`.split("\n").map(l=>[l.slice(0,l.indexOf("=")),l.slice(l.indexOf("=")+1)]));
+const vid=n=>Object.hasOwn(V,n)?V[n]:"";
+const lien=n=>vid(n)?"https://www.youtube.com/watch?v="+vid(n):"https://www.youtube.com/results?search_query="+encodeURIComponent("tuto "+n+" technique musculation");
+const tuto=n=>`<a class="tuto" target="_blank" rel="noopener" href="${esc(lien(n))}"${n.trim()?"":" hidden"}>${vid(n)?"Voir le tuto":"Chercher un tuto"}</a>`;
+const plat=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+let ouv="",q="";
+const biblio=(k,d)=>`<div class="bib"><input data-q id="q-${k}" type="search" value="${esc(q)}" placeholder="Chercher : haltère, poulie…" aria-label="Chercher un exercice"><div class="lst">${G[k][2].map((e,i)=>typeof e==="string"?`<h4>${e.slice(1)}</h4>`:`<div class="it" data-n="${esc(plat(e[0]))}"><button data-add="${i}">+ ${esc(e[0])}${d.x[k].some(y=>y.n===e[0])?" (déjà ajouté)":""}</button>${tuto(e[0])}</div>`).join("")}<p class="rien" hidden>Aucun exercice trouvé. Tu peux écrire le tien.</p></div><button data-add="perso">+ Écrire mon exercice</button></div>`;
+const filtre=()=>{const b=document.querySelector(".bib");if(!b)return;const m=plat(q).split(/\s+/).filter(Boolean);let c=0,h=null,v=0;
+ for(const e of b.querySelector(".lst").children){if(e.tagName==="H4"){if(h)h.hidden=!v;h=e;v=0}else if(e.dataset.n!==undefined){e.hidden=!m.every(w=>e.dataset.n.includes(w));if(!e.hidden){c++;v++}}}
+ if(h)h.hidden=!v;b.querySelector(".rien").hidden=c>0};
+const K=Object.keys(G),mk=e=>({n:e[0],s:e[1],r:e[2],p:e[3]}),pre=g=>G[g][2].filter(Array.isArray).slice(0,G[g][1]).map(mk);
+const sem=a=>a.map(g=>({g,x:Object.fromEntries(g.map(k=>[k,pre(k)]))}));
+const M={split:[["pecs","cardio"],["dos","cardio"],[],["jambes","cardio"],["epaules","biceps","triceps","cardio"],[],[]],hb:[["pecs","dos","epaules"],["jambes","abdos"],[],["pecs","dos","biceps","triceps"],["jambes","abdos"],[],[]],vide:[[],[],[],[],[],[],[]]};
+const net=s=>{if(!s||!Array.isArray(s.days)||s.days.length!==7)return null;
+ return{t:+s.t||0,days:s.days.map(d=>{const g=K.filter(k=>d?.g?.includes?.(k)),x={};for(const k of K)if(Array.isArray(d?.x?.[k]))x[k]=d.x[k].map(e=>({n:String(e.n??""),s:+e.s||0,r:String(e.r??""),p:String(e.p??"")}));for(const k of g)x[k]??=[];return{g,x}})}};
+const CLE="semaine-muscu";
+let S=null,cur=(new Date().getDay()+6)%7,pile=[];
+try{S=net(JSON.parse(localStorage.getItem(CLE)))}catch{}
+S??={t:0,days:sem(M.split)};
+
+const etat=t=>$("etat").textContent=t;
+const garde=()=>{const j=JSON.stringify(S.days);if(pile.at(-1)!==j)pile.push(j);if(pile.length>40)pile.shift();$("annuler").disabled=false};
+const sauve=()=>{S.t=Date.now();let loc=true;try{localStorage.setItem(CLE,JSON.stringify(S))}catch{loc=false}
+ if(!loc)return etat("Non enregistré : copie ton programme en texte");
+ if(!lu)return etat("Enregistré sur cet appareil");
+ etat("Enregistrement…");attente=true;clearTimeout(timer);timer=setTimeout(envoie,700)};
+// lien perso : un identifiant secret par personne
+const UU=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
+let moi="",lu=false,attente=false,timer;
+const rpc=async(f,c,k)=>{const x=await fetch(BASE.url+"/rest/v1/rpc/"+f,{method:"POST",keepalive:!!k,headers:{apikey:BASE.cle,"Content-Type":"application/json"},body:JSON.stringify(c),signal:AbortSignal.timeout(6000)});if(!x.ok)throw Error(x.status);const t=await x.text();return t?JSON.parse(t):null};
+const envoie=k=>{clearTimeout(timer);attente=false;const t=S.t;return rpc("ecrire_semaine",{p:moi,d:S},k===true).then(()=>{if(S.t===t)etat("Enregistré")},()=>etat("Enregistré sur cet appareil, base injoignable"))};
+const prends=v=>{S=v;pile=[];$("annuler").disabled=true;try{localStorage.setItem(CLE,JSON.stringify(S))}catch{}tout()};
+async function ouvre(){
+ const h=location.hash.slice(3),autre=location.hash.startsWith("#s-")&&UU.test(h)?h:"";
+ try{moi=localStorage.getItem(CLE+"-id")||""}catch{}
+ if(!UU.test(moi))moi="";
+ if(autre)history.replaceState(null,"",location.pathname+location.search);
+ document.querySelector("main").inert=$("week").inert=true;etat("Chargement de ta semaine…");
+ try{
+  if(autre&&autre!==moi){const v=net(await rpc("lire_semaine",{p:autre}));
+   if(!v)etat("Lien inconnu");
+   else if(!S.t||confirm("Ouvrir la semaine de ce lien ? Elle remplacera celle de cet appareil. Garde d'abord ton propre lien si tu veux la retrouver.")){moi=autre;prends(v)}}
+  if(!moi)moi=crypto.randomUUID();
+  try{localStorage.setItem(CLE+"-id",moi)}catch{}
+  const v=net(await rpc("lire_semaine",{p:moi}));lu=true;$("lien").hidden=false;
+  if(v&&v.t>S.t)prends(v);
+  if(S.t&&(!v||S.t>v.t))await envoie();else etat(S.t?"Enregistré":"Tes changements s'enregistrent tout seuls");
+ }catch{etat("Base injoignable : enregistré sur cet appareil")}
+ document.querySelector("main").inert=$("week").inert=false}
+addEventListener("pagehide",()=>{if(attente)envoie(true)});
+addEventListener("hashchange",()=>{if(BASE.url&&location.hash.startsWith("#s-"))ouvre()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(attente)envoie(true)}else if(lu&&!attente)rpc("lire_semaine",{p:moi}).then(v=>{v=net(v);if(v&&v.t>S.t&&!document.activeElement?.matches("[data-c],[data-q]"))prends(v)},()=>{})});
+
+const nbx=d=>d.g.reduce((a,k)=>a+d.x[k].length,0);
+function semaine(){$("week").innerHTML=S.days.map((d,i)=>`<button data-j="${i}" aria-pressed="${i===cur}"><b>${J[i].slice(0,3)}</b><span>${d.g.length?d.g.map(k=>G[k][0]).join(", "):"Repos"}</span><small>${d.g.length?nbx(d)+" exo"+(nbx(d)>1?"s":""):""}</small></button>`).join("");
+ const v=K.filter(k=>k!=="cardio").map(k=>[G[k][0],S.days.reduce((a,d)=>a+(d.g.includes(k)?d.x[k].reduce((b,e)=>b+e.s,0):0),0)]),m=Math.max(1,...v.map(a=>a[1]));
+ $("vol").innerHTML=v.map(([n,c])=>`<div><span>${n}</span><i style="width:${c/m*100}%"></i><b>${c}</b></div>`).join("")}
+function jour(){const d=S.days[cur],av=(cur+6)%7,ap=(cur+1)%7;
+ const al=d.g.filter(k=>k!=="cardio"&&k!=="abdos").flatMap(k=>[av,ap].filter(i=>S.days[i].g.includes(k)).map(i=>`${G[k][0]} aussi ${J[i].toLowerCase()}`));
+ $("jour").innerHTML=`<div class="nav"><button data-j="${av}" aria-label="Jour précédent">‹</button><h2>${J[cur]}</h2><button data-j="${ap}" aria-label="Jour suivant">›</button></div>
+<div id="chips" class="row">${K.map(k=>`<button data-g="${k}" aria-pressed="${d.g.includes(k)}">${G[k][0]}</button>`).join("")}</div>
+${al.length?`<p class="alerte"><b>Récup courte :</b> ${al.join(", ")}. Laisse plutôt 48 h entre deux séances du même muscle.</p>`:""}
+${d.g.length?"":`<p class="vide">Jour de repos. Choisis un groupe pour créer une séance.</p>`}
+${d.g.map(k=>`<section class="grp" data-k="${k}"><h3>${G[k][0]}</h3>${d.x[k].map((e,i)=>{const c=k==="cardio",b=`<button data-a="haut" data-i="${i}" aria-label="Monter"${i?"":" disabled"}>↑</button><button data-a="suppr" data-i="${i}" aria-label="Supprimer">×</button>`;
+ return`<div class="exo"><div class="h"><input class="nom" id="n-${k}-${i}" data-c="n" data-i="${i}" value="${esc(e.n)}" placeholder="Nom de l'exercice" aria-label="Exercice">${tuto(e.n)}</div>${c?`<div class="f c"><label>Durée<input id="r-${k}-${i}" data-c="r" data-i="${i}" value="${esc(e.r)}"></label>${b}</div>`:`<div class="f"><label>Séries<input id="s-${k}-${i}" data-c="s" data-i="${i}" type="number" inputmode="numeric" min="1" max="20" value="${e.s}"></label><label>Reps<input id="r-${k}-${i}" data-c="r" data-i="${i}" value="${esc(e.r)}"></label><label>Repos<select id="p-${k}-${i}" data-c="p" data-i="${i}">${(R.includes(e.p)?R:[e.p,...R]).map(p=>`<option${p===e.p?" selected":""}>${esc(p)}</option>`).join("")}</select></label>${b}</div>`}</div>`}).join("")}
+<button class="add" data-ouv="${k}" aria-expanded="${ouv===k}">${ouv===k?"Fermer la liste":"+ Ajouter un exercice"}</button>${ouv===k?biblio(k,d):""}</section>`).join("")}`;filtre()}
+const tout=()=>{semaine();jour()};
+const agir=f=>{garde();f(S.days[cur]);sauve();tout()};
+
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const D=b.dataset,yq=document.querySelector("[data-q]")?.getBoundingClientRect().top??0;
+ if(D.j!==undefined){cur=+D.j;ouv=q="";tout();if(b.closest?.("#week")||innerWidth<800)$("jour").scrollIntoView({block:"start"})}
+ else if(D.g)agir(d=>{if(d.g.includes(D.g))d.g=d.g.filter(k=>k!==D.g);else{d.g=K.filter(k=>k===D.g||d.g.includes(k));if(!d.x[D.g]?.length)d.x[D.g]=pre(D.g)}});
+ else if(D.ouv){ouv=ouv===D.ouv?"":D.ouv;q="";jour()}
+ else if(D.add){const k=b.closest("section").dataset.k,v=D.add,h=document.querySelector(".lst").scrollTop,c=k==="cardio";if(v==="perso")ouv="";agir(d=>d.x[k].push(v==="perso"?{n:"",s:c?0:3,r:c?"15 min":"10-12",p:c?"":R[3]}:mk(G[k][2][+v])));
+  if(v==="perso")$(`n-${k}-${S.days[cur].x[k].length-1}`).focus();else{const y=$("q-"+k).getBoundingClientRect().top;document.querySelector(".lst").scrollTop=h;scrollBy(0,y-yq);etat(G[k][2][+v][0]+" ajouté")}}
+ else if(D.a){const k=b.closest("section").dataset.k,i=+D.i;agir(d=>{const l=d.x[k];if(D.a==="suppr")l.splice(i,1);else l.splice(i-1,0,...l.splice(i,1))})}
+ else if(b.id==="annuler"&&pile.length){S.days=JSON.parse(pile.pop());b.disabled=!pile.length;sauve();tout()}
+ else if(b.id==="lien"){const go=()=>navigator.clipboard.writeText(location.origin+location.pathname+"#s-"+moi).then(()=>etat("Lien copié : envoie-le-toi. Celui qui l'a peut modifier ta semaine."),()=>etat("La copie a été refusée par le navigateur"));if(S.t)go();else{sauve();go()}}
+ else if(b.id==="copier"){const t=S.days.map((d,i)=>J[i].toUpperCase()+" : "+(d.g.length?d.g.map(k=>G[k][0]).join(", ")+"\n"+d.g.flatMap(k=>d.x[k].map(x=>k==="cardio"?`- ${x.n} : ${x.r}`:`- ${x.n} : ${x.s} × ${x.r}, repos ${x.p}`)).join("\n"):"repos")).join("\n\n");
+  Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>etat("Copié : colle-le dans un message"),()=>etat("La copie a été refusée par le navigateur"))}});
+$("jour").addEventListener("focusin",e=>{if(e.target.dataset.c)e.target._v=JSON.stringify(S.days)});
+$("jour").addEventListener("input",e=>{if(e.target.dataset.q!==undefined){q=e.target.value;filtre();return}const c=e.target.dataset.c;if(!c)return;const k=e.target.closest("section").dataset.k,x=S.days[cur].x[k][+e.target.dataset.i];
+ if(e.target._v){pile.push(e.target._v);e.target._v=null;$("annuler").disabled=false}
+ x[c]=c==="s"?Math.min(20,Math.max(0,parseInt(e.target.value)||0)):e.target.value;if(c==="n")e.target.nextElementSibling.outerHTML=tuto(x.n);sauve();semaine()});
+document.addEventListener("change",e=>{const t=e.target;
+ if(t.id==="modele"&&t.value){const v=t.value;t.value="";agir(()=>{S.days=sem(M[v])})}});
+
+tout();
+if(BASE.url)ouvre();else etat("Tes changements s'enregistrent sur cet appareil");
+}</script>
+</body></html>
